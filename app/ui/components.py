@@ -3,7 +3,7 @@ from collections.abc import Sequence
 
 import customtkinter as ctk
 
-from app.ui.theme import COLORS, CONTROL_RADIUS, FONT_FAMILY
+from app.ui.theme import COLORS, CONTROL_INSET, CONTROL_RADIUS, FONT_FAMILY
 
 
 class LabeledEntry(ctk.CTkFrame):  # pylint: disable=too-many-ancestors
@@ -49,11 +49,13 @@ class LabeledEntry(ctk.CTkFrame):  # pylint: disable=too-many-ancestors
             fg_color=COLORS.field,
             text_color=COLORS.text,
             placeholder_text_color=COLORS.text_faint,
-            corner_radius=CONTROL_RADIUS - 2,
+            corner_radius=CONTROL_RADIUS - CONTROL_INSET,
             font=ctk.CTkFont(family=FONT_FAMILY, size=14),
         )
-        entry_padx = (1, 0) if suffix is not None else 1
-        self.entry.grid(row=0, column=0, sticky="nsew", padx=entry_padx, pady=1)
+        entry_padx = (CONTROL_INSET, 0) if suffix is not None else CONTROL_INSET
+        self.entry.grid(
+            row=0, column=0, sticky="nsew", padx=entry_padx, pady=CONTROL_INSET
+        )
         self.entry.bind("<FocusIn>", self._show_focus, add="+")
         self.entry.bind("<FocusOut>", self._hide_focus, add="+")
 
@@ -63,16 +65,22 @@ class LabeledEntry(ctk.CTkFrame):  # pylint: disable=too-many-ancestors
                 width=1,
                 fg_color=COLORS.border,
                 corner_radius=0,
-            ).grid(row=0, column=1, sticky="ns", pady=1)
+            ).grid(row=0, column=1, sticky="ns", pady=CONTROL_INSET)
             ctk.CTkLabel(
                 self.input_shell,
                 text=suffix,
                 width=54,
                 text_color=COLORS.text_muted,
                 fg_color=COLORS.surface_hover,
-                corner_radius=CONTROL_RADIUS - 2,
+                corner_radius=CONTROL_RADIUS - CONTROL_INSET,
                 font=ctk.CTkFont(family=FONT_FAMILY, size=13),
-            ).grid(row=0, column=2, sticky="nsew", padx=(0, 1), pady=1)
+            ).grid(
+                row=0,
+                column=2,
+                sticky="nsew",
+                padx=(0, CONTROL_INSET),
+                pady=CONTROL_INSET,
+            )
 
     def set_enabled(self, enabled: bool) -> None:
         self.entry.configure(state="normal" if enabled else "disabled")
@@ -130,11 +138,13 @@ class LabeledComboBox(ctk.CTkFrame):  # pylint: disable=too-many-ancestors
             dropdown_hover_color=COLORS.surface_hover,
             dropdown_text_color=COLORS.text,
             text_color=COLORS.text,
-            corner_radius=CONTROL_RADIUS - 2,
+            corner_radius=CONTROL_RADIUS - CONTROL_INSET,
             font=ctk.CTkFont(family=FONT_FAMILY, size=14),
             dropdown_font=ctk.CTkFont(family=FONT_FAMILY, size=14),
         )
-        self.combo.grid(row=0, column=0, sticky="nsew", padx=1, pady=1)
+        self.combo.grid(
+            row=0, column=0, sticky="nsew", padx=CONTROL_INSET, pady=CONTROL_INSET
+        )
 
     def set_enabled(self, enabled: bool) -> None:
         self.combo.configure(state="readonly" if enabled else "disabled")

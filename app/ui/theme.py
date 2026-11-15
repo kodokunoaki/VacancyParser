@@ -26,3 +26,5 @@ WINDOW_MIN_HEIGHT = 600
 SIDEBAR_WIDTH = 350
 PANEL_RADIUS = 14
 CONTROL_RADIUS = 9
+# Keep child canvases inside the rounded outline of form controls.
+CONTROL_INSET = 4

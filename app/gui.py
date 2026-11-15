@@ -496,8 +496,16 @@ class ParserApp:
         for field in form.fields:
             field.set_enabled(not is_running)
 
+        activity.log.master.grid(
+            row=1,
+            column=0,
+            sticky="nsew",
+            padx=22,
+            pady=(0, 0 if is_running else 22),
+        )
+
         if is_running:
-            activity.progress.grid()
+            activity.progress.grid(row=2, column=0, sticky="ew", padx=22, pady=(15, 20))
             activity.progress.start()
             self.widgets.status_dot.configure(text_color=COLORS.accent)
             form.start_button.configure(
@@ -513,7 +521,7 @@ class ParserApp:
 
         activity.progress.stop()
         activity.progress.set(0)
-        activity.progress.grid_remove()
+        activity.progress.grid_forget()
         self.widgets.status_dot.configure(text_color=COLORS.success)
         form.start_button.configure(
             state="normal",

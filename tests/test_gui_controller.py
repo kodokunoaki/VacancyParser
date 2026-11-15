@@ -1,6 +1,8 @@
 import queue
 from unittest.mock import Mock, patch
 
+import pytest
+
 from app.core.config import Settings
 from app.gui_controller import ParserController
 from app.schemas import ParserEvent, ParserEventType, Vacancy
@@ -74,7 +76,10 @@ def test_controller_saves_partial_result_after_stop(
 
 
 @patch("app.gui_controller.build_driver", side_effect=RuntimeError("driver failed"))
-def test_controller_publishes_traceback_on_error(build_driver_mock: Mock) -> None:
+def test_controller_publishes_traceback_on_error(
+    build_driver_mock: Mock,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     events: queue.Queue[ParserEvent] = queue.Queue()
     controller = ParserController(events)
 
@@ -85,3 +90,10 @@ def test_controller_publishes_traceback_on_error(build_driver_mock: Mock) -> Non
     published = event_messages(events)
     assert published[-1].kind is ParserEventType.ERROR
     assert "RuntimeError: driver failed" in published[-1].message
+    record = next(
+        record for record in caplog.records if record.name == "app.gui_controller"
+    )
+    assert record.levelname == "ERROR"
+    assert record.exc_info is not None
+    assert isinstance(record.exc_info[1], RuntimeError)
+    assert str(record.exc_info[1]) == "driver failed"

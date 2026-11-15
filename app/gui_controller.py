@@ -1,3 +1,4 @@
+import logging
 import queue
 import threading
 import traceback
@@ -5,6 +6,8 @@ import traceback
 from app.core.config import Settings
 from app.hh_parser import build_driver, collect_vacancies, save_to_csv
 from app.schemas import ParserEvent, ParserEventType, Vacancy
+
+logger = logging.getLogger(__name__)
 
 
 class ParserController:
@@ -82,6 +85,7 @@ class ParserController:
                     "Остановлено: вакансии не сохранены.",
                 )
                 return
+            logger.exception("Ошибка фонового поиска вакансий")
             self._publish(ParserEventType.ERROR, traceback.format_exc())
         finally:
             if driver is not None:

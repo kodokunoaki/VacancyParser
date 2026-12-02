@@ -18,19 +18,19 @@ description and key skills to a CSV file.
 HHParser/
 ├── app/
 │   ├── __init__.py
-│   ├── main.py               # CLI-точка входа
+│   ├── main.py               # CLI entry point
 │   ├── gui.py                # CustomTkinter GUI
-│   ├── gui_config.py         # Подготовка настроек из формы GUI
-│   ├── gui_controller.py     # Фоновый запуск парсера и типизированные события
-│   ├── hh_parser.py          # Логика сбора и обогащения вакансий
-│   ├── schemas.py            # Pydantic-схемы данных
+│   ├── gui_config.py         # Builds settings from GUI form values
+│   ├── gui_controller.py     # Runs the parser in the background and sends typed events
+│   ├── hh_parser.py          # Collects job listings and fetches their details
+│   ├── schemas.py            # Pydantic data schemas
 │   ├── ui/
-│   │   ├── components.py    # Переиспользуемые поля и элементы формы
-│   │   └── theme.py         # Палитра, типографика и размеры UI
+│   │   ├── components.py    # Reusable form fields and controls
+│   │   └── theme.py         # UI colors, typography, and sizing
 │   └── core/
 │       ├── __init__.py
-│       ├── config.py         # Настройки приложения (pydantic-settings)
-│       └── utils.py          # Вспомогательные функции
+│       ├── config.py         # Application settings (pydantic-settings)
+│       └── utils.py          # Helper functions
 ├── tests/
 │   ├── __init__.py
 │   └── test_hh_parser.py
@@ -40,7 +40,7 @@ HHParser/
 │       └── tests.yml
 ├── .pylintrc
 ├── .env.example
-├── AGENTS.md                 # Правила для AI-агентов и разработки
+├── AGENTS.md                 # Guidelines for AI agents and developers
 ├── README.md
 └── requirements.txt
 ```

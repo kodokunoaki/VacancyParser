@@ -21,12 +21,12 @@ The project is modular. All executable code belongs in `app/`.
 ```
 app/
 ├── __init__.py
-├── main.py          # Точка входа — здесь только оркестрация, логика вынесена в модули
-├── schemas.py       # Pydantic-схемы всех сущностей
+├── main.py          # Entry point that coordinates the other modules
+├── schemas.py       # Pydantic schemas for all entities
 └── core/
     ├── __init__.py
-    ├── config.py    # Настройки через pydantic-settings
-    └── utils.py     # Вспомогательные функции (хелперы без побочных эффектов)
+    ├── config.py    # Settings managed by pydantic-settings
+    └── utils.py     # Helper functions with no side effects
 ```
 
 **Project structure rules**

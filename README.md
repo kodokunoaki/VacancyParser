@@ -3,17 +3,17 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Deps: pip](https://img.shields.io/badge/deps-pip-3775A9)
 ![Format: ruff](https://img.shields.io/badge/format-ruff-46A758)
-[![Lint](https://github.com/kodokunoaki/VacancyParser/actions/workflows/lint.yml/badge.svg)](https://github.com/kodokunoaki/HHParser/actions/workflows/lint.yml)
-[![Tests](https://github.com/kodokunoaki/VacancyParser/actions/workflows/tests.yml/badge.svg)](https://github.com/kodokunoaki/HHParser/actions/workflows/tests.yml)
- 
-Парсер вакансий с [hh.ru](https://hh.ru) на Python с использованием Selenium.  
-Собирает вакансии по заданным параметрам поиска, переходит в каждую карточку
-и сохраняет описание вакансии и ключевые навыки в CSV.
- 
+[![Lint](https://github.com/kodokunoaki/VacancyParser/actions/workflows/lint.yml/badge.svg)](https://github.com/kodokunoaki/VacancyParser/actions/workflows/lint.yml)
+[![Tests](https://github.com/kodokunoaki/VacancyParser/actions/workflows/tests.yml/badge.svg)](https://github.com/kodokunoaki/VacancyParser/actions/workflows/tests.yml)
+
+This Python application uses Selenium to find job listings on [hh.ru](https://hh.ru)
+that match your search criteria. It opens each listing and saves the job
+description and key skills to a CSV file.
+
 ---
- 
-## Структура проекта
- 
+
+## Project structure
+
 ```
 HHParser/
 ├── app/
@@ -44,25 +44,26 @@ HHParser/
 ├── README.md
 └── requirements.txt
 ```
- 
+
 ---
- 
-## Требования
- 
+
+## Requirements
+
 - Python 3.10+
-- Tkinter. На Windows обычно входит в Python. На Linux может понадобиться
-  системный пакет `python3-tk`.
-- CustomTkinter для современного desktop-интерфейса.
-- Google Chrome или Chromium
-- ChromeDriver не нужно указывать вручную, если Selenium Manager может подобрать
-  его автоматически. При необходимости путь можно задать через `CHROMEDRIVER_PATH`.
+- Tkinter. Most Windows Python installations include it. On Linux, you may need
+  to install the `python3-tk` system package.
+- CustomTkinter for the desktop interface.
+- Google Chrome or Chromium.
+- Selenium Manager selects ChromeDriver automatically when available. If needed,
+  set the driver path with `CHROMEDRIVER_PATH`.
+
 ---
- 
-## Установка
- 
+
+## Installation
+
 ```bash
-git clone https://github.com/kodokunoaki/HHParser.git
-cd HHParser
+git clone https://github.com/kodokunoaki/VacancyParser.git
+cd VacancyParser
  
 python -m venv venv
 # Windows
@@ -72,95 +73,95 @@ source venv/bin/activate
  
 pip install -r requirements.txt
 ```
- 
-Скопируйте файл с переменными окружения и отредактируйте при необходимости:
+
+Copy the example environment file, then edit `.env` as needed.
+
 ```bash
 cp .env.example .env
 ```
- 
+
 ---
- 
-## Запуск GUI
+
+## Run the GUI
 
 ```bash
 python -m app.gui
 ```
 
-## Интерфейс
+## Interface
 
-GUI использует сдержанную тёмную тему на CustomTkinter. Параметры
-собраны в левой колонке, а прогресс, журнал и его пустое состояние — в основной
-рабочей области. Статус всегда виден в нижней строке.
+The CustomTkinter interface uses a dark theme. The left column contains the
+search settings. The main panel shows progress and the activity log, with a
+message when the log is empty. The status bar stays visible at the bottom.
 
 ![VacancyParcer interface](docs/screenshots/UI.png)
 
-В окне приложения доступны:
+Use the application window to configure and monitor a search.
 
-- поисковый запрос;
-- зарплата от, в рублях;
-- максимальное количество страниц;
-- имя файла результата без `.csv`;
-- количество вакансий на странице: 20, 50 или 100;
-- кнопка запуска и мягкой остановки поиска;
-- текущий статус, индикатор прогресса и лог выполнения;
-- очистка журнала отдельной кнопкой.
+- Enter a search query.
+- Set a minimum salary in rubles.
+- Limit the number of pages to search.
+- Name the output file without the `.csv` extension.
+- Choose 20, 50, or 100 listings per page.
+- Start a search or stop it gracefully using the same button.
+- Monitor the current status, progress, and activity log.
+- Clear the log using a dedicated button.
 
-Виджеты не запускают Selenium напрямую: фоновая работа и мягкая остановка
-изолированы в `ParserController`, а GUI получает типизированные события.
+`ParserController` runs Selenium in the background, handles stop requests, and
+sends typed events to the GUI.
 
-Во время поиска кнопка меняется на «Остановить поиск». Приложение завершает
-текущую операцию, закрывает браузер и сохраняет частичный CSV, если вакансии уже
-были собраны.
+During a search, the button changes to “Stop search”. When you select it,
+the application finishes the current operation and closes the browser. If it
+has collected any listings, it saves them to a partial CSV file.
 
-В GUI Chrome запускается в headless-режиме по умолчанию, чтобы окно браузера не
-перекрывало приложение. Если нужно видеть браузер, установите
-`GUI_FORCE_HEADLESS=false`, `HEADLESS=false` и
-`HIDE_HEADLESS_BROWSER_WINDOW=false`.
+The GUI runs Chrome in headless mode by default to keep the browser window out
+of the way. To see the browser, set `GUI_FORCE_HEADLESS=false`, `HEADLESS=false`,
+and `HIDE_HEADLESS_BROWSER_WINDOW=false`.
 
 ---
 
-## Запуск CLI
+## Run the CLI
 
 ```bash
 python -m app.main
 ```
- 
----
- 
-## Конфигурация
- 
-Все параметры задаются через `.env` или переменные окружения:
- 
-| Переменная       | По умолчанию    | Описание                              |
-|------------------|-----------------|---------------------------------------|
-| `SEARCH_QUERY`   | `Руководитель отдела маркетинга` | Поисковый запрос          |
-| `SALARY`         | `150000`        | Минимальная зарплата (RUB)            |
-| `AREA`           | `1`             | Регион поиска на hh.ru                |
-| `CURRENCY_CODE`  | `RUR`           | Валюта зарплаты                       |
-| `EXPERIENCE`     | `doesNotMatter` | Требуемый опыт                        |
-| `ORDER_BY`       | `relevance`     | Сортировка результатов                |
-| `SEARCH_PERIOD`  | `0`             | Период публикации вакансий            |
-| `ITEMS_ON_PAGE`  | `100`           | Количество вакансий на странице       |
-| `MAX_PAGES`      | `5`             | Максимальное число страниц            |
-| `OUTPUT_FILE`    | `vacancies.csv` | Имя выходного файла                   |
-| `DELAY_MIN`      | `1.5`           | Минимальная пауза между запросами (с) |
-| `DELAY_MAX`      | `3.2`           | Максимальная пауза между запросами (с)|
-| `PAGE_TIMEOUT`   | `30`            | Таймаут ожидания элементов (с)        |
-| `SEARCH_CARDS_WAIT_TIMEOUT` | `5.0` | Короткое ожидание полной выдачи карточек после быстрой загрузки страницы |
-| `HEADLESS`       | `true`          | Запуск браузера без GUI               |
-| `GUI_FORCE_HEADLESS` | `true` | Принудительно запускать браузер без GUI при старте из desktop-интерфейса |
-| `HIDE_HEADLESS_BROWSER_WINDOW` | `true` | Сворачивать и уводить за экран окно Chrome, если headless-режим всё же создаёт видимое окно |
-| `CHROMEDRIVER_PATH` | пусто | Путь к ChromeDriver. Если пусто, Selenium подбирает драйвер автоматически |
-| `PAGE_LOAD_STRATEGY` | `eager` | Стратегия загрузки страниц Chrome: `normal`, `eager` или `none` |
-| `DISABLE_IMAGES` | `true`          | Отключать загрузку изображений в Chrome |
-| `BASE_SEARCH_URL` | `https://hh.ru/search/vacancy` | URL поиска hh.ru      |
 
 ---
 
-## Сборка EXE
+## Configuration
 
-Собирать exe нужно из активированного виртуального окружения, где установлены
-все зависимости проекта:
+Set these options in `.env` or through environment variables.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SEARCH_QUERY` | `Руководитель отдела маркетинга` | Search query |
+| `SALARY` | `150000` | Minimum salary (RUB) |
+| `AREA` | `1` | Search region on hh.ru |
+| `CURRENCY_CODE` | `RUR` | Salary currency |
+| `EXPERIENCE` | `doesNotMatter` | Required experience |
+| `ORDER_BY` | `relevance` | Sort order for results |
+| `SEARCH_PERIOD` | `0` | Filter listings by publication date |
+| `ITEMS_ON_PAGE` | `100` | Number of listings per page |
+| `MAX_PAGES` | `5` | Maximum number of pages to search |
+| `OUTPUT_FILE` | `vacancies.csv` | Output filename |
+| `DELAY_MIN` | `1.5` | Minimum delay between requests (seconds) |
+| `DELAY_MAX` | `3.2` | Maximum delay between requests (seconds) |
+| `PAGE_TIMEOUT` | `30` | Timeout when waiting for page elements (seconds) |
+| `SEARCH_CARDS_WAIT_TIMEOUT` | `5.0` | Time to wait for all listing cards to appear after the search page loads (seconds) |
+| `HEADLESS` | `true` | Run the browser in headless mode |
+| `GUI_FORCE_HEADLESS` | `true` | Force headless mode when launching the browser from the desktop interface |
+| `HIDE_HEADLESS_BROWSER_WINDOW` | `true` | Minimize and move the Chrome window off-screen if headless mode opens a visible window |
+| `CHROMEDRIVER_PATH` | Empty | Path to ChromeDriver. Leave empty for Selenium to select the driver automatically. |
+| `PAGE_LOAD_STRATEGY` | `eager` | Chrome page load strategy (`normal`, `eager`, or `none`) |
+| `DISABLE_IMAGES` | `true` | Disable image loading in Chrome |
+| `BASE_SEARCH_URL` | `https://hh.ru/search/vacancy` | hh.ru search URL |
+
+---
+
+## Build the Windows executable
+
+Build the executable from an active virtual environment with all project
+dependencies installed.
 
 ```bash
 python -m venv venv
@@ -169,53 +170,53 @@ python -m pip install -r requirements.txt
 python -m PyInstaller --clean HHParser.spec
 ```
 
-Готовый файл появится в `dist/HHParser.exe`.
+The build creates `dist/HHParser.exe`.
 
-Если exe падает с ошибкой вида `ModuleNotFoundError: No module named 'pydantic'`,
-значит сборка была запущена не из того окружения или зависимости не были
-установлены перед сборкой. Удалите папки `build/` и `dist/`, активируйте `venv`,
-выполните команды выше и пересоберите exe.
+If the executable fails with `ModuleNotFoundError: No module named 'pydantic'`,
+the build ran in the wrong environment or the dependencies were missing. Delete
+the `build/` and `dist/` directories, activate `venv`, and run the commands
+above to install the dependencies and rebuild.
 
-Если после обновления Selenium появляется ошибка вида
-`ModuleNotFoundError: No module named 'selenium.webdriver.chrome.webdriver'`,
-пересоберите exe по командам выше и замените старый файл в `dist/`.
-`HHParser.spec` явно включает Chrome-модули Selenium, которые импортируются
-динамически.
- 
+If you see `ModuleNotFoundError: No module named 'selenium.webdriver.chrome.webdriver'`
+after updating Selenium, rebuild the executable using the commands above and
+replace the old file in `dist/`. The `HHParser.spec` file explicitly includes
+the Selenium modules for Chrome that are loaded dynamically.
+
 ---
- 
-## Результат
- 
-Файл `vacancies.csv` (разделитель `;`, кодировка UTF-8 BOM — открывается в Excel без настроек):
- 
+
+## Output
+
+The parser writes `vacancies.csv` using a semicolon (`;`) as the delimiter and
+UTF-8 with a byte order mark (BOM) so you can open it directly in Excel.
+
 ```
 Вакансия;Компания;Ссылка;Описание вакансии;Ключевые навыки
 Руководитель отдела маркетинга;ООО Ромашка;https://hh.ru/vacancy/123456;...;SEO, Аналитика
 ...
 ```
- 
+
 ---
- 
-## Тесты
- 
+
+## Tests
+
 ```bash
 pytest tests/
 ```
 
 ---
 
-## Линт и форматирование
+## Linting and formatting
 
 ```bash
 ruff format app/ tests/
 ruff check app/ tests/
 pylint app tests
 ```
- 
+
 ---
- 
+
 ## requirements.txt
- 
+
 ```
 selenium>=4.20.0
 pydantic>=2.0.0
